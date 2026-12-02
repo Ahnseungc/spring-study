@@ -6,41 +6,51 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import com.example.demo.common.exception.BusinessException;
+import com.example.demo.common.exception.ErrorCode;
 
 @Service
 @Transactional(readOnly = true)
 public class PostService {
 
-    private final PostRepository postRepositroy;
+    private final PostRepository postRepository;
 
-    // 생성자 주입: Spring이 PostRe
-    public PostService(PostRepository postRepositroy) {
-        this.postRepositroy = postRepositroy;
+    // 생성자 주입: Spring이 PostRepository를 알아서 넣어 줌 (DI)
+    public PostService(PostRepository postRepository) {
+        this.postRepository = postRepository;
     }
 
     @Transactional
-    public Post create(PostRequest request){
-        return postRepositroy.save(new Post(request.title(),request.content()));
+    public PostResponse create(PostRequest request) {
+        Post saved = postRepository.save(new Post(request.title(), request.content()));
+        return PostResponse.from(saved);
     }
 
-    public List<Post> findAll() {
-        return postRepositroy.findAll();
+    public List<PostResponse> findAll() {
+        return postRepository.findAll().stream()
+                .map(PostResponse::from)
+                .toList();
     }
 
-    public Post findById(Long id){
-        return postRepositroy.findById(id).orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND,"게시글이 없습니다."));
+    public PostResponse findById(Long id) {
+        return PostResponse.from(getPost(id));
     }
 
     @Transactional
-    public Post update(Long id, PostRequest request){
-        Post post = findById(id);
+    public PostResponse update(Long id, PostRequest request) {
+        Post post = getPost(id);
         post.update(request.title(), request.content());
-
-        return post;
+        return PostResponse.from(post);
     }
 
     @Transactional
-    public void delete(Long id){
-        postRepositroy.delete(findById(id));
+    public void delete(Long id) {
+        postRepository.delete(getPost(id));
+    }
+
+    // 엔티티를 직접 다루는 건 Service 내부에서만
+    private Post getPost(Long id) {
+        return postRepository.findById(id)
+                .orElseThrow(() -> new BusinessException(ErrorCode.POST_NOT_FOUND));
     }
 }

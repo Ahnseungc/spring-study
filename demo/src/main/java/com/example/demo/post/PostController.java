@@ -18,22 +18,22 @@ public class PostController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Post create(@Valid @RequestBody PostRequest request){
+    public PostResponse create(@Valid @RequestBody PostRequest request){
         return postService.create(request);
     }
 
     @GetMapping
-    public List<Post> findAll(){
+    public List<PostResponse> findAll(){
         return postService.findAll();
     }
 
     @GetMapping("/{id}")
-    public Post findById(@PathVariable Long id){
+    public PostResponse findById(@PathVariable Long id){
         return postService.findById(id);
     }
 
     @PutMapping("/{id}")
-    public Post update(@PathVariable Long id, @Valid @RequestBody PostRequest request){
+    public PostResponse update(@PathVariable Long id, @Valid @RequestBody PostRequest request){
         return postService.update(id, request);
     }
 
